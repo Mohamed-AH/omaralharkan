@@ -23,13 +23,13 @@ Then run `python3 -I tools/build_catalog.py` (or let the daily job do it).
 ## Daily sync
 `.github/workflows/sync.yml` runs every day at 22:00 Riyadh time and on demand (Actions → Daily lessons sync → Run workflow).
 Add the API key once: Settings → Secrets and variables → Actions → New repository secret → `YOUTUBE_API_KEY`.
-Optionally set an Actions variable `SITE_URL` (e.g. `https://omaralharkan.com/`) for the RSS links.
+The site's address defaults to `https://omaralharkan.com/`. To use another, set an Actions variable `SITE_URL` (for the RSS links).
 
 ## Cloudflare Pages
 Workers & Pages → Create → Pages → Connect to Git → this repo.
 - Production branch: `main`
 - Framework preset: None · Build command: `python3 -I tools/build_site.py` · Build output directory: `_site`
-- Environment variables: `SITE_URL` = the canonical address (e.g. `https://omaralharkan.com/`), optional `GSC_VERIFICATION` = the Search Console HTML-tag token
+- Environment variables (optional): `SITE_URL` = the canonical address if it isn't `https://omaralharkan.com/`, `GSC_VERIFICATION` = the Search Console HTML-tag token
 Every push (including the daily sync's commits) redeploys. `_headers` sets the security headers, including a
 Content-Security-Policy that allows only this site, Google Fonts and YouTube; a new outside service must be added there.
 

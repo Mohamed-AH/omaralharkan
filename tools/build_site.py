@@ -3,13 +3,13 @@ title, description, canonical link and pre-rendered content for search engines, 
 app.js takes over in the browser and moves between pages without reloading (so the player keeps playing).
 
 Usage: python3 -I tools/build_site.py [--out _site]
-Canonical address: SITE_URL (default https://omaralharkan.pages.dev/).
+Canonical address: SITE_URL (default https://omaralharkan.com/).
 """
 import json, os, re, shutil, sys, html
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join(ROOT, '_site')
-SITE = os.environ.get('SITE_URL', 'https://omaralharkan.pages.dev/').rstrip('/') + '/'
+SITE = os.environ.get('SITE_URL', 'https://omaralharkan.com/').rstrip('/') + '/'
 VERIFY = os.environ.get('GSC_VERIFICATION', '').strip()
 C = json.load(open(os.path.join(ROOT, 'data', 'catalog.json'), encoding='utf-8'))
 TPL = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()

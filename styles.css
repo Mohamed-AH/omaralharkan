@@ -32,6 +32,10 @@ button{cursor:pointer}
 .top nav a[aria-current="page"],.top nav a:hover{color:var(--gold-l)}
 .brand{font-family:var(--f-name);font-size:24px;text-decoration:none;color:var(--ivory);margin-inline-end:8px}
 .search{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:999px;background:rgba(248,244,234,.08);border:1px solid rgba(226,199,146,.35);flex:1 1 260px;max-width:360px}
+.yt{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(226,199,146,.35);color:var(--gold-l);flex:none;text-decoration:none;transition:background .2s}
+.yt:hover{background:rgba(226,199,146,.15)}
+.yt:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+.yt-f{vertical-align:middle;margin-inline-end:4px}
 .search input{border:0;outline:none;background:transparent;color:var(--ivory);font-size:14px;width:100%}
 .search input::placeholder{color:#B9B29F}
 .hero{display:flex;flex-wrap:wrap;gap:40px;align-items:end;padding:28px 0 60px}
