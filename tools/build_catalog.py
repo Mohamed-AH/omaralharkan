@@ -194,7 +194,7 @@ json.dump(catalog, open(os.path.join(ROOT, 'data', 'catalog.json'), 'w', encodin
 print(len(out_books), 'series,', sum(b['count'] for b in out_books), 'lessons')
 
 # feed.xml: the newest lessons, for RSS readers and «تابع الجديد»
-SITE = os.environ.get('SITE_URL', 'https://omaralharkan.pages.dev/').rstrip('/') + '/'
+SITE = os.environ.get('SITE_URL', 'https://omaralharkan.com/').rstrip('/') + '/'
 from xml.sax.saxutils import escape as x
 by_id = {l[0]: (b, l) for b in out_books for e in b['exps'] for l in e['lessons']}
 newest = sorted(by_id.values(), key=lambda bl: bl[1][4], reverse=True)[:40]
