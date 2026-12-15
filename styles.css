@@ -12,7 +12,9 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left))}
+/* home-screen app (iOS black-translucent status bar): keep the header clear of the clock and notch */
+.star{padding-top:env(safe-area-inset-top)}
 
 /* motion */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -148,7 +150,7 @@ mark{background:#F1E3BF;color:inherit;border-radius:3px;padding:0 2px}
 footer{margin-top:72px;padding:28px 0 140px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
 footer a{color:var(--gold)}
 @media (max-width:640px){
-  .wrap{padding:0 16px}
+  .wrap{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
   .hero{padding-bottom:48px}
   .lessons,.tools{padding-inline:16px}
   .lesson .du{display:none}
