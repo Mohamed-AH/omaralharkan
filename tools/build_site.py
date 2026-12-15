@@ -94,8 +94,9 @@ page('mine/', f'ما أتابعه | {NAME}', 'الدروس التي تتابعه
 nf = TPL.replace('<title>دروس الشيخ عمر بن حمد الحركان</title>', f'<title>الصفحة غير موجودة | {NAME}</title>').replace('</head>', '<meta name="robots" content="noindex">\n</head>', 1)
 open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(nf)
 
-if os.path.isdir(os.path.join(ROOT, 'og')): shutil.copytree(os.path.join(ROOT, 'og'), os.path.join(OUT, 'og'))
-for f in ('styles.css', 'app.js', 'feed.xml', '_headers'):
+for d in ('og', 'icons'):
+    if os.path.isdir(os.path.join(ROOT, d)): shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d))
+for f in ('styles.css', 'app.js', 'feed.xml', '_headers', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'):
     shutil.copy(os.path.join(ROOT, f), OUT)
 os.makedirs(os.path.join(OUT, 'data'))
 shutil.copy(os.path.join(ROOT, 'data', 'catalog.json'), os.path.join(OUT, 'data'))
