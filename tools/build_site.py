@@ -100,7 +100,7 @@ for f in ('styles.css', 'app.js', 'feed.xml', '_headers', 'manifest.webmanifest'
     shutil.copy(os.path.join(ROOT, f), OUT)
 # Lesson scenes: visuals/<video id>.html + visuals/<video id>.js. Each page is served at /visuals/<id>/ (a folder, so the
 # address and its ?embed work the same locally and on Cloudflare Pages), and the ids go into the catalog as "visuals"
-# ({id: number of scenes}) so the player shows «المشاهد» for those lessons. Nothing to edit by hand: add the two files and push.
+# ({id: [[start second, scene title], …]}) so the player shows «المشاهد» for those lessons. Nothing to edit by hand: add the two files and push.
 scenes, vd = {}, os.path.join(ROOT, 'visuals')
 if os.path.isdir(vd):
     ids = {l[0] for b in C['books'] for x in b['exps'] for l in x['lessons']}
@@ -114,7 +114,8 @@ if os.path.isdir(vd):
         os.makedirs(os.path.join(OUT, 'visuals', vid))
         open(os.path.join(OUT, 'visuals', vid, 'index.html'), 'w', encoding='utf-8').write(page_html)
         shutil.copy(js, os.path.join(OUT, 'visuals'))
-        if vid in ids: scenes[vid] = len(re.findall(r"\{\s*t\s*:\s*'", code))
+        # the scene list (start second, title) becomes chapters in the player and under the lesson's row
+        if vid in ids: scenes[vid] = [[int(c), t] for t, c in re.findall(r"\{\s*t\s*:\s*'((?:[^'\\]|\\.)*)'\s*,\s*c\s*:\s*(\d+)", code)]
         else: print(f'visuals: {vid} is not a lesson in the catalog; its page is published but no lesson links to it')
     print(f'visuals: scenes for {len(scenes)} lesson(s)')
 os.makedirs(os.path.join(OUT, 'data'))

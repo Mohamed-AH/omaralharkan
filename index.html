@@ -79,7 +79,8 @@
     <button class="skip" id="fwd" type="button" aria-label="تقدّم ٣٠ ثانية">+٣٠</button>
     <div class="now-t">
       <div><b id="nowT"></b> <span id="nowB"></span></div>
-      <div class="seek"><span id="cur">٠:٠٠</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span id="dur">٠:٠٠</span></div>
+      <div class="scene-now" id="sceneNow" aria-live="off"></div>
+      <div class="seek"><span id="cur">٠:٠٠</span><span class="trk"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span class="marks" id="marks" aria-hidden="true"></span></span><span id="dur">٠:٠٠</span></div>
     </div>
     <button class="mode" id="speed" type="button" aria-label="سرعة التشغيل">١×</button>
     <button class="mode scn" id="scn" type="button" aria-pressed="false" hidden>المشاهد</button>

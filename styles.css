@@ -229,8 +229,32 @@ footer a{display:inline-block;padding-block:6px}
 .fl select{width:100%;min-width:0}
 
 /* lesson scenes: «المشاهد» beside the video (desktop), stacked under it (phones) */
-.lesson .ss .sc{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 10px;margin-block:2px;border:1px solid #7b1e2c40;border-radius:14px;background:#7b1e2c0d;color:#7b1e2c;font-size:12px;font-weight:600;white-space:nowrap;vertical-align:middle}
-.lesson .ss .sc:hover{background:#7b1e2c1a}
+/* a lesson with scenes: a maroon edge, «بالمشاهد» beside play, and its scene list under the title */
+.lesson.has-scn{box-shadow:inset -3px 0 0 #7b1e2c;background:linear-gradient(270deg,#7b1e2c0a,transparent 40%)}
+.lesson.has-scn .no{color:#7b1e2c}
+.lesson .sc{display:inline-flex;align-items:center;gap:5px;min-height:32px;margin-top:2px;padding:0 2px;border:0;background:none;color:#7b1e2c;font-size:12.5px;font-weight:600}
+.lesson .sc:hover{text-decoration:underline}
+.lesson .sc .ch{font-size:10px;transition:transform .2s}
+.lesson .sc[aria-expanded="true"] .ch{transform:rotate(180deg)}
+.lesson .wsc{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 16px;border-radius:22px;border:0;background:#7b1e2c;color:#fff;font-size:13px;font-weight:600;flex:none;box-shadow:0 6px 14px -8px #7b1e2c}
+.lesson .wsc:hover{background:#8e2635}
+.scn-call{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:6px 26px 10px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#f6ecd8,#efe1c4);border:1px solid #7b1e2c33}
+.scn-call .art{width:52px;height:65px;flex:none;filter:drop-shadow(0 6px 10px rgba(123,30,44,.25))}
+.scn-call .tx{flex:1 1 260px;min-width:0}
+.scn-call b{display:block;font-family:var(--f-title);font-size:21px;color:#7b1e2c;line-height:1.4}
+.scn-call span{font-size:13px;color:#4a3d2c;line-height:1.7}
+.scn-call .act{display:flex;flex-wrap:wrap;gap:8px}
+.scn-call .go-scn,.chap .go-scn{display:inline-flex;align-items:center;gap:8px;height:44px;background:#7b1e2c;border-color:#7b1e2c;color:#fff;font-weight:600}
+@media (max-width:640px){
+  .scn-call{margin-inline:16px;padding:14px;gap:12px}
+  .scn-call .art{width:36px;height:45px}
+  .scn-call .tx{flex:1 1 0}
+  .scn-call b{font-size:19px}
+  .scn-call span{font-size:12.5px;line-height:1.6}
+  .lesson .sc{white-space:nowrap}
+  .scn-call .act,.scn-call .go-scn{width:100%;justify-content:center}
+  .lesson .wsc{padding:0 12px;gap:4px}
+}
 .mode.scn{background:rgba(226,199,146,.16);border-color:var(--gold-l);color:var(--gold-l)}
 .mode.scn[aria-pressed="true"]{background:var(--gold-l);color:var(--green)}
 .mode[hidden]{display:none}
@@ -255,3 +279,26 @@ footer a{display:inline-block;padding-block:6px}
   .player.scn-on .seek{margin-top:0}
   .scenes{top:var(--sT);height:auto;bottom:var(--sB);left:8px;right:8px;width:auto;border-radius:14px}
 }
+/* scene marks on the seek bar, the current scene under the title, and the scene list (chapters) under a lesson */
+.seek .trk{position:relative;flex:1;display:flex;align-items:center}
+.seek .trk input{flex:1;width:100%}
+.marks{position:absolute;inset:0 8px;pointer-events:none}
+.marks i{position:absolute;top:50%;width:2px;height:10px;margin:-5px -1px 0 0;border-radius:1px;background:rgba(248,244,234,.55)}
+.scene-now{font-size:12px;color:var(--gold-l);min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-now:empty{display:none}
+.mode.scn.hint{animation:scnhint 1.6s ease-in-out 3;position:relative}
+.mode.scn.hint::after{content:"جديد: شاهد الدرس بالمشاهد";position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--gold-l);color:var(--green);font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+@keyframes scnhint{50%{box-shadow:0 0 0 6px rgba(226,199,146,.35)}}
+@media (prefers-reduced-motion:reduce){.mode.scn.hint{animation:none}}
+.chap{list-style:none;padding:4px 0 16px 0;padding-inline-start:60px;border-top:0}
+.chap-h{padding:4px 0 10px}
+.chap ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 10px}
+.chap ol button{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:0;border-radius:10px;background:transparent;text-align:start}
+.chap ol button:hover{background:#7b1e2c0d}
+.chap ol button[aria-current]{background:#7b1e2c14}
+.chap .i{font-family:var(--f-title);color:#7b1e2c;min-width:2ch}
+.chap .t{flex:1;font-family:var(--f-title);font-size:17px;font-weight:700}
+.chap .c{font-size:12px;color:var(--soft)}
+@media (max-width:640px){.chap{padding-inline:16px}.chap ol{grid-template-columns:1fr}}
+@media (max-width:900px){.player.scn-on .scene-now{display:none}}
+.now-t{flex-basis:160px}

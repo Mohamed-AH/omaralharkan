@@ -170,7 +170,12 @@ $('#prev').addEventListener('click',()=>pick(cur-1));
 $('#next').addEventListener('click',()=>pick(cur+1));
 $('#again').addEventListener('click',()=>pick(cur,true));
 playB.addEventListener('click',toggle);
-stage.addEventListener('click',toggle);
+stage.addEventListener('click',e=>{if(swiped){swiped=false;return}toggle()});
+/* swipe on the stage: towards the left = next scene, towards the right = previous (the page reads right to left) */
+let sx=null,sy=0,swiped=false;
+stage.addEventListener('touchstart',e=>{const p=e.changedTouches[0];sx=p.clientX;sy=p.clientY},{passive:true});
+stage.addEventListener('touchend',e=>{if(sx==null)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;setTimeout(()=>{swiped=false},400);pick(dx<0?cur+1:cur-1)}},{passive:true});
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input'))return;
   if(e.key==='ArrowLeft'){pick(cur+1);e.preventDefault()}else if(e.key==='ArrowRight'){pick(cur-1);e.preventDefault()}else if(e.key===' '){toggle();e.preventDefault()}});
 addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(!synced&&m&&+m[1]-1!==cur)go(+m[1]-1,true)});
