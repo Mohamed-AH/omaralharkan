@@ -82,10 +82,12 @@
       <div class="seek"><span id="cur">٠:٠٠</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"><span id="dur">٠:٠٠</span></div>
     </div>
     <button class="mode" id="speed" type="button" aria-label="سرعة التشغيل">١×</button>
+    <button class="mode scn" id="scn" type="button" aria-pressed="false" hidden>المشاهد</button>
     <button class="mode" id="mode" type="button" aria-pressed="false">عرض المرئي</button>
     <button class="skip" id="next" type="button" aria-label="الدرس التالي">التالي</button>
     <button class="close" id="close" type="button" aria-label="إغلاق المشغّل" title="إغلاق (يُحفظ موضعك)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
+  <div class="scenes" id="scenes" hidden></div>
 </div>
 <script src="/app.js" defer></script>
 </body>

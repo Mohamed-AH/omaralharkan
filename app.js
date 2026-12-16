@@ -14,6 +14,7 @@ const hijri = iso => { if (!iso) return ''; try { return new Intl.DateTimeFormat
 const norm = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
 const I = {
+  scn: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/><path d="M14 15l4-4" stroke-linecap="round"/></svg>',
   play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>',
   pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>',
   find: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
@@ -32,7 +33,7 @@ const lastVisit = store.get('visit', '');
 const saveHeard = () => store.set('heard', [...heard]);
 
 /* ---------- catalog ---------- */
-let C, BOOK = {}, VID = {};
+let C, BOOK = {}, VID = {}, SCN = {};  // SCN: video id -> number of animated scenes (built from visuals/)
 const title = (l) => l[2] || `الدرس ${AR(l[1])}`;
 function index() {
   for (const b of C.books) {
@@ -151,12 +152,13 @@ function pager(total, page, per) {
 }
 function lessonRow(r, opts) {
   const l = r.l, at = resume[l[0]], h = heard.has(l[0]);
-  const st = [opts.book ? `<a class="bk" href="/book/${r.b.id}/">${esc(r.b.title)}</a>` : '', `<span class="nw">${hijri(l[4])}</span>`, h ? 'سمعته' : at ? `<span class="g">توقفت عند ${fmt(at)}</span>` : '', isNew(l) ? '<span class="g">جديد</span>' : ''].filter(Boolean).join('، ');
+  const st = [opts.book ? `<a class="bk" href="/book/${r.b.id}/">${esc(r.b.title)}</a>` : '', `<span class="nw">${hijri(l[4])}</span>`, h ? 'سمعته' : at ? `<span class="g">توقفت عند ${fmt(at)}</span>` : '', isNew(l) ? '<span class="g">جديد</span>' : '', SCN[l[0]] != null ? `<button class="sc" type="button" data-scenes="${l[0]}" aria-label="شاهد ${esc(title(l))} بالمشاهد">${I.scn} ${scnLabel(l[0])}</button>` : ''].filter(Boolean).join('، ');
   return `<li class="lesson${l[0] === opts.now ? ' now' : ''}${h ? ' heard' : ''}"><span class="no">${AR(l[1])}</span>
     <span class="tx"><span class="tt">${opts.mark ? opts.mark(title(l)) : esc(title(l))}</span><span class="ss">${st}</span></span>
     <span class="du">${mins(l[3])}</span>
     <button class="pl" type="button" data-play="${l[0]}" aria-label="تشغيل ${esc(title(l))}">${I.play}</button></li>`;
 }
+const scnLabel = v => SCN[v] ? 'بالمشاهد: ' + count(SCN[v], 'مشهد واحد', 'مشهدان', 'مشاهد', 'مشهداً', 'مشهد') : 'بالمشاهد';
 function activeChips(q, names) {
   const on = Object.keys(names).filter(k => q[k]);
   if (!on.length) return '';
@@ -279,6 +281,7 @@ function arrived() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
   if (t.dataset.play) { play(t.dataset.play); return; }
+  if (t.dataset.scenes) { if (!cur || cur.l[0] !== t.dataset.scenes) play(t.dataset.scenes); setView('scenes'); return; }
   if (t.dataset.retry) { location.reload(); return; }
   if (t.dataset.cat) { catFilter = t.dataset.cat; home(); $('#all').scrollIntoView({ block: 'start' }); return; }
   if (t.dataset.page) { setQ({ page: t.dataset.page === '1' ? '' : t.dataset.page }, true); (main.querySelector('.filters') || main).scrollIntoView({ block: 'start' }); return; }
@@ -318,6 +321,7 @@ function play(vid) {
   recent = [{ v: vid, b: x.b.id, e: x.ei }, ...recent.filter(r => r.b !== x.b.id)].slice(0, 12); store.set('recent', recent);
   P.hidden = false; $('#nowT').textContent = title(x.l); $('#nowB').textContent = `— ${x.b.title}، الدرس ${AR(x.l[1])}`;
   $('#dur').textContent = fmt(x.l[3]);
+  sceneFor(vid);
   if (!ytReady) loadYT(); else start();
   document.querySelectorAll('.lesson.now').forEach(el => el.classList.remove('now'));
   document.querySelector(`[data-play="${vid}"]`)?.closest('.lesson')?.classList.add('now');
@@ -335,6 +339,7 @@ function start() {
 }
 function onState(ev) {
   const playing = ev.data === YT.PlayerState.PLAYING;
+  syncScenes();
   $('#pp').innerHTML = playing ? I.pause : I.play; $('#pp').setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
   clearInterval(tick);
   if (playing) { yt.setPlaybackRate(speed); tick = setInterval(progress, 1000); }
@@ -345,6 +350,7 @@ function progress() {
   const t = yt.getCurrentTime(), d = yt.getDuration() || cur.l[3];
   $('#cur').textContent = fmt(t); $('#dur').textContent = fmt(d);
   if (d) $('#seek').value = Math.round(t / d * 1000);
+  syncScenes();
   if (Math.floor(t) % 5 === 0) {
     if (d > 60 && (t >= d * .95 || d - t <= 30)) finish();
     else if (t > 5) { resume[cur.l[0]] = t; store.set('resume', resume); }
@@ -359,16 +365,58 @@ function next() {
   const e = cur.b.exps[cur.ei], n = e.lessons[cur.li + 1];
   if (n) play(n[0]);
 }
-const skip = s => { if (yt && yt.getCurrentTime) yt.seekTo(Math.max(0, yt.getCurrentTime() + s), true); };
+const skip = s => { if (yt && yt.getCurrentTime) { yt.seekTo(Math.max(0, yt.getCurrentTime() + s), true); syncScenes(); } };
 $('#pp').onclick = () => { if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); };
 $('#back').onclick = () => skip(-15); $('#fwd').onclick = () => skip(30); $('#next').onclick = next;
-$('#seek').oninput = e => { if (yt && yt.getDuration) yt.seekTo(e.target.value / 1000 * yt.getDuration(), true); };
+$('#seek').oninput = e => { if (yt && yt.getDuration) { yt.seekTo(e.target.value / 1000 * yt.getDuration(), true); syncScenes(); } };
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 const showSpeed = () => { const v = AR(String(speed).replace('.', '٫')) + '×'; $('#speed').textContent = v; $('#speed').setAttribute('aria-label', 'سرعة التشغيل ' + v); };
-$('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; store.set('speed', speed); showSpeed(); if (yt && yt.setPlaybackRate) yt.setPlaybackRate(speed); };
-function setBig(on) { P.classList.toggle('big', on); $('#scrim').hidden = !on; $('#mode').setAttribute('aria-pressed', on); $('#mode').textContent = on ? 'صوت فقط' : 'عرض المرئي'; }
-$('#mode').onclick = () => setBig(!P.classList.contains('big'));
-$('#scrim').onclick = () => setBig(false);
+$('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; store.set('speed', speed); showSpeed(); if (yt && yt.setPlaybackRate) yt.setPlaybackRate(speed); syncScenes(); };
+/* Three views: the bar only (listen), the large video («عرض المرئي»), and the lesson's animated scenes beside the video
+   («المشاهد», only for lessons that have a visuals/<id> page). The video leads; the scenes page only follows it. */
+function setView(v) {
+  if (v === 'scenes' && !(cur && SCN[cur.l[0]] != null)) v = 'video';
+  P.classList.toggle('big', v !== 'bar'); P.classList.toggle('scn-on', v === 'scenes');
+  document.documentElement.classList.toggle('scn-open', v === 'scenes');
+  $('#scrim').hidden = v === 'bar';
+  $('#mode').setAttribute('aria-pressed', v === 'video'); $('#mode').textContent = v === 'video' ? 'صوت فقط' : 'عرض المرئي';
+  $('#scn').setAttribute('aria-pressed', v === 'scenes'); $('#scn').textContent = v === 'scenes' ? 'إخفاء المشاهد' : 'المشاهد';
+  const box = $('#scenes');
+  if (v === 'scenes') { box.hidden = false; loadScenes(); }
+  else if (!box.hidden) { box.hidden = true; box.innerHTML = ''; }  // unload, so nothing runs behind the bar
+}
+const view = () => P.classList.contains('scn-on') ? 'scenes' : P.classList.contains('big') ? 'video' : 'bar';
+function setBig(on) { setView(on ? 'video' : 'bar'); }
+$('#mode').onclick = () => setView(view() === 'video' ? 'bar' : 'video');
+$('#scn').onclick = () => setView(view() === 'scenes' ? 'bar' : 'scenes');
+$('#scrim').onclick = () => setView('bar');
+function sceneFor(vid) {  // on every lesson change: show the button only when this lesson has scenes
+  const has = SCN[vid] != null;
+  $('#scn').hidden = !has;
+  if (view() === 'scenes') { if (has) loadScenes(); else setView('video'); }
+}
+function frame() { return $('#scenes iframe'); }
+function loadScenes() {
+  const src = `/visuals/${cur.l[0]}/?embed`, f = frame();
+  if (f && f.dataset.v === cur.l[0]) return syncScenes();
+  $('#scenes').innerHTML = `<iframe src="${src}" data-v="${cur.l[0]}" title="مشاهد ${esc(cur.b.title)}، الدرس ${AR(cur.l[1])}" sandbox="allow-scripts allow-same-origin" referrerpolicy="same-origin"></iframe>`;
+  frame().addEventListener('load', syncScenes);
+}
+function syncScenes() {  // tell the scenes page where the video is: on every state change, every second, and after a seek
+  const f = frame(); if (!f || !f.contentWindow || !yt || !yt.getCurrentTime) return;
+  f.contentWindow.postMessage({ source: 'lesson-player', type: 'sync', t: yt.getCurrentTime() || 0,
+    playing: yt.getPlayerState() === YT.PlayerState.PLAYING, rate: yt.getPlaybackRate ? yt.getPlaybackRate() : speed }, location.origin);
+}
+addEventListener('message', e => {  // the scenes page may ask the video to play, pause or jump to a scene
+  const f = frame();
+  if (e.origin !== location.origin || !f || e.source !== f.contentWindow) return;
+  const d = e.data; if (!d || d.source !== 'lesson-scenes' || !yt || !yt.getPlayerState) return;
+  if (d.type === 'play') yt.playVideo();
+  else if (d.type === 'pause') yt.pauseVideo();
+  else if (d.type === 'seek' && isFinite(+d.t)) yt.seekTo(Math.max(0, +d.t), true);
+  syncScenes();
+});
+new ResizeObserver(() => document.documentElement.style.setProperty('--barh', $('#player .in').offsetHeight + 'px')).observe($('#player .in'));
 function closePlayer() {  // keep the place, stop the sound, hide the bar
   if (cur && yt && yt.getCurrentTime) { const t = yt.getCurrentTime(); if (t > 5 && !heard.has(cur.l[0])) { resume[cur.l[0]] = t; store.set('resume', resume); } }
   clearInterval(tick); if (yt && yt.stopVideo) yt.stopVideo();
@@ -392,7 +440,7 @@ addEventListener('pagehide', () => { if (cur && yt && yt.getCurrentTime) { const
 
 /* ---------- start ---------- */
 fetch('/data/catalog.json').then(r => r.json()).then(data => {
-  C = data; index(); showSpeed();
+  C = data; SCN = C.visuals || {}; index(); showSpeed();
   if (matchMedia('(max-width:400px)').matches) $('#q').placeholder = 'ابحث في الدروس';
   $('#sheetCats').innerHTML = C.cats.map(c => `<li><a href="/lessons/?cat=${encodeURIComponent(c.name)}">${esc(c.name)} <span>${dars(c.count)}</span></a></li>`).join(''); $('#pp').innerHTML = I.play;
   $('#updated').textContent = hijri(C.updated);
