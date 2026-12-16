@@ -1,0 +1,9 @@
+/* Shared by every scenes page, added by tools/build_site.py after the page's own styles.
+   Inside the site's player (?embed): a tighter layout so the buttons fit under the stage, no play button (the player
+   bar has one), and horizontal swipes go to kit.js. */
+html.embed main{padding:6px;gap:6px}
+html.embed .col{gap:6px}
+html.embed .now{font-size:14px;min-height:1.4em;line-height:1.4}
+html.embed button{min-height:40px}
+html.embed #play{display:none}
+html.embed #stage{touch-action:pan-y;width:min(100%,max(200px,calc((100vh - 104px)*9/16)));width:min(100%,max(200px,calc((100dvh - 104px)*9/16)))}

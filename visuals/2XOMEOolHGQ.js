@@ -82,7 +82,7 @@ function plan(){
       at+=200;add(dur(vl,45,800,3000),p=>clip(vl,p));at+=400;
       add(0,()=>{tot.classList.remove('done');setT(tot,'')});
       pcs.forEach((pc,k)=>add(800,p=>{const on=p>0;pc.classList.toggle('b',on&&pc.classList.contains('bl'));ch[k].classList.toggle('on',on);if(on)setT(tot,'العدد: '+ar(k+1))}));
-      at+=200;add(600,p=>{if(p>0){setT(tot,'= '+ar(pcs.length)+' كلمات');tot.classList.add('done')}});at+=600;
+      at+=200;add(600,p=>{if(p>0){setT(tot,'= '+ar(pcs.length)+(pcs.length>10?' كلمة':' كلمات'));tot.classList.add('done')}});at+=600;
       continue;
     }
     add(el.classList.contains('blk')?1200:dur(el,52,700,4800),p=>clip(el,p),true);at+=300;
@@ -170,12 +170,7 @@ $('#prev').addEventListener('click',()=>pick(cur-1));
 $('#next').addEventListener('click',()=>pick(cur+1));
 $('#again').addEventListener('click',()=>pick(cur,true));
 playB.addEventListener('click',toggle);
-stage.addEventListener('click',e=>{if(swiped){swiped=false;return}toggle()});
-/* swipe on the stage: towards the left = next scene, towards the right = previous (the page reads right to left) */
-let sx=null,sy=0,swiped=false;
-stage.addEventListener('touchstart',e=>{const p=e.changedTouches[0];sx=p.clientX;sy=p.clientY},{passive:true});
-stage.addEventListener('touchend',e=>{if(sx==null)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;sx=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;setTimeout(()=>{swiped=false},400);pick(dx<0?cur+1:cur-1)}},{passive:true});
+stage.addEventListener('click',toggle);
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('button,input'))return;
   if(e.key==='ArrowLeft'){pick(cur+1);e.preventDefault()}else if(e.key==='ArrowRight'){pick(cur-1);e.preventDefault()}else if(e.key===' '){toggle();e.preventDefault()}});
 addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(!synced&&m&&+m[1]-1!==cur)go(+m[1]-1,true)});

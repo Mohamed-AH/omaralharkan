@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس الثامن في النحو</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--paper:#f2e9d6;--mar:#7b1e2c;--nav:#1e2b47;--red:#cf2638;--blu:#1c5cc4;--grn:#2b7449;--gold:#c9a15a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:#1b110b radial-gradient(ellipse at 50% 0%,#3b2718,#1b110b 70%) fixed;color:#efe3cb;font:17px/1.6 Amiri,"Times New Roman",serif;overflow-x:clip}
+main{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:28px;padding:20px max(16px,4vw) 40px}
+header{width:100%;text-align:center}
+h1{font:700 clamp(32px,6vw,46px)/1.15 "Aref Ruqaa",Amiri,serif;margin:0;color:#f3e2bf}
+header p{margin:6px auto 0;max-width:60ch;color:#d6c3a1}
+.col{width:min(100%,460px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.segs{display:flex;gap:3px;width:100%}
+.seg{flex:1;height:4px;border-radius:2px;background:#ffffff24;overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--gold)}
+#stage{container-type:inline-size;position:relative;width:min(100%,max(300px,calc((100vh - 190px)*9/16)));width:min(100%,max(300px,calc((100dvh - 190px)*9/16)));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:0 24px 60px #000a,0 0 0 1px #ffffff14;display:flex;flex-direction:column;cursor:pointer;user-select:none}
+.shelf{flex:0 0 40%;padding:2.6cqw 6.5cqw 3cqw;background:repeating-linear-gradient(90deg,#5b2a1e 0 2.6cqw,#2f4a3a 2.6cqw 4.4cqw,#8a6a3a 4.4cqw 6.6cqw,#3b2c52 6.6cqw 8cqw,#6b1f22 8cqw 10.2cqw,#24323f 10.2cqw 11.6cqw);box-shadow:inset 0 -1cqw 2cqw #0006}
+#board{position:relative;height:100%;background:#fbfbf6;border:1.3cqw solid #d8d2c4;border-radius:1cqw;box-shadow:inset 0 0 3cqw #0000000f,0 1cqw 2cqw #0006;overflow:hidden}
+#board::before,#board::after{content:"";position:absolute;top:1.4cqw;width:2.6cqw;height:2.6cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0566a,#8c1424);z-index:2}
+#board::before{right:24%}#board::after{left:24%}
+.bh{position:absolute;inset:1cqw 3cqw auto;display:flex;justify-content:space-between;font:3.2cqw/1.4 "Aref Ruqaa",serif}
+.bh span{flex:1}.bh span:nth-child(2){text-align:center}
+.bin{--k:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;padding:6.5cqw 3cqw 2.5cqw;text-align:center;overflow:hidden}
+.bw{margin:0;font:calc(5.6cqw*var(--k))/1.5 "Aref Ruqaa",serif;color:#222}
+.bw.lg{font-size:calc(7.6cqw*var(--k))}.bw.sm{font-size:calc(4.4cqw*var(--k))}
+.bw.qr{font:calc(3.7cqw*var(--k))/1.75 Amiri,serif}
+.c-r{color:var(--red)}.c-b{color:var(--blu)}.c-k{color:#222}
+.ref{font:calc(3.6cqw*var(--k)) Amiri,serif;color:#666}
+.vl{font:calc(6.6cqw*var(--k))/1.9 Amiri,serif;color:var(--red)}
+.pc{transition:color .35s}.pc.b{color:var(--blu)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqw}
+.chip{font:calc(4.3cqw*var(--k))/1.5 Amiri,serif;color:var(--red);border:1.5px solid currentColor;border-radius:2cqw;padding:0 1.6cqw;opacity:0;transform:translateY(1.2cqw);transition:opacity .3s,transform .3s}
+.chip.bl{color:var(--blu)}.chip.on{opacity:1;transform:none}
+.chip i{font-style:normal;font-size:.72em;opacity:.7;margin-inline-end:1cqw}
+.tot{min-height:1.5em;font:calc(5.4cqw*var(--k))/1.5 "Aref Ruqaa",serif;color:#444}
+.tot.done{color:var(--mar);font-weight:700;font-size:calc(6.6cqw*var(--k))}
+.ban{position:absolute;top:calc(40% - 3.5cqw);left:50%;transform:translateX(-50%);z-index:4;background:linear-gradient(#8e2635,#6a1723);color:#f6e7cf;font:700 3.6cqw/1 Amiri,serif;padding:1.7cqw 5cqw;border-radius:3cqw;white-space:nowrap;box-shadow:0 0 0 .5cqw #eadcbc,0 .8cqw 2cqw #0005}
+#paper{position:relative;flex:1;overflow:hidden;background:radial-gradient(circle at 70% 15%,#f8f2e5,#ebdfc6)}
+.pin{--k:1;height:100%;display:flex;flex-direction:column;align-items:center;gap:calc(2.2cqw*var(--k));padding:8.5cqw 6cqw 4cqw;text-align:center;overflow:hidden}
+.pin h2{margin:0;font:700 calc(7cqw*var(--k))/1.35 "Aref Ruqaa",serif;color:var(--mar);padding:0 6cqw 3cqw;background:linear-gradient(var(--mar),var(--mar)) 50% calc(100% - 1.2cqw)/100% 1px no-repeat;position:relative}
+.pin h2::after{content:"";position:absolute;left:50%;bottom:.1cqw;width:2.2cqw;height:2.2cqw;border:1px solid var(--mar);background:#f3ead7;transform:translateX(-50%) rotate(45deg)}
+.pin p{margin:0;font:calc(4.6cqw*var(--k))/1.65 Amiri,serif;color:var(--nav)}
+.pin .sm{font-size:calc(3.7cqw*var(--k));color:#5d5040}
+.pin .r{font-weight:700;font-size:calc(5cqw*var(--k));color:var(--mar)}
+.pin .g{color:var(--grn);font-weight:700}
+.pin .q{color:#5b3a26;font-style:italic}
+.bm{display:none}
+.blk{width:100%;display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.bar{display:flex;width:100%;border-radius:2cqw;overflow:hidden;font:700 calc(3.8cqw*var(--k))/1.3 Amiri,serif;color:#fff}
+.bar span{padding:1.5cqw 1cqw;background:var(--mar);text-align:center}.bar .alt{background:var(--nav)}
+.cap{font:calc(3.8cqw*var(--k)) Amiri,serif;color:var(--nav)}
+.duo{display:flex;gap:2.5cqw;align-items:stretch;justify-content:center;width:100%}
+.card{flex:1;border:1px solid #7b1e2c55;border-radius:2.5cqw;padding:2cqw 1.6cqw;background:#fffaf0;color:var(--mar);font:700 calc(4.7cqw*var(--k))/1.45 Amiri,serif}
+.card small{display:block;font-weight:400;font-size:.8em;color:var(--nav)}
+.card.ok{color:var(--grn);border-color:#2b744966}.card.no{color:var(--red);border-color:#cf263866}
+.key{width:13cqw;flex:none;align-self:center;color:var(--gold)}
+.nb{display:flex;gap:1.6cqw;justify-content:center;align-items:center;font:calc(4.6cqw*var(--k)) Amiri,serif}
+.nb span{border:1.5px dashed #1e2b4799;padding:.8cqw 3cqw;border-radius:2cqw;color:var(--nav)}
+.nb b{background:var(--mar);color:#fff;padding:1.2cqw 4cqw;border-radius:2cqw}
+.tri{display:flex;gap:2cqw;justify-content:center}
+.tri span{font:700 calc(4.6cqw*var(--k)) Amiri,serif;padding:.6cqw 3.4cqw;border-radius:5cqw;background:#e5d6b8;color:var(--nav)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:2cqw;width:100%;text-align:start}
+.steps li{display:flex;gap:2.5cqw;align-items:center;font:calc(4.5cqw*var(--k))/1.5 Amiri,serif;color:var(--nav)}
+.steps b{flex:none;width:7.5cqw;height:7.5cqw;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;color:var(--mar)}
+.steps b.c-r{color:var(--red)}.steps b.c-b{color:var(--blu)}
+.tl{list-style:none;margin:0;padding:0 4cqw 0 0;border-right:2px solid #7b1e2c55;display:grid;gap:1.6cqw;width:100%;text-align:start}
+.tl li{position:relative;font:calc(4.2cqw*var(--k))/1.45 Amiri,serif;color:var(--nav)}
+.tl li::before{content:"";position:absolute;right:calc(-4cqw - 2.3cqw);top:.5em;width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--mar)}
+.tl b{color:var(--mar);margin-inline-end:2cqw}
+.route{display:flex;flex-wrap:wrap;gap:1.4cqw;align-items:center;justify-content:center;font:calc(5cqw*var(--k))/1.4 "Aref Ruqaa",serif}
+.route span{border:2px solid #222;border-radius:2cqw;padding:.4cqw 2.2cqw;color:#222}
+.route i{font-style:normal;color:var(--red)}
+.ha{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border:2px solid var(--red);border-radius:50%;color:var(--red);font-size:.8em;line-height:1}
+.big{font:700 calc(6.4cqw*var(--k))/1.6 Amiri,serif}
+.sep{color:#999;margin:0 1cqw;font-weight:400}
+.ill{height:calc(17cqw*var(--k));width:auto}
+#hand{position:absolute;left:0;top:0;width:30cqw;pointer-events:none;opacity:0;transition:opacity .35s;z-index:5}
+#hand.on{opacity:1}
+#hand svg{display:block;width:100%;height:auto;overflow:visible}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{min-width:44px;min-height:44px;border-radius:22px;border:1px solid #c9a15a66;background:#2c1b12;color:#f3e7d1;font:17px Amiri,serif;padding:0 16px;cursor:pointer}
+button:hover{background:#3a2418}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#play{min-width:64px;background:var(--mar);border-color:#e8c78a88}
+.now{font:16px Amiri,serif;color:#d6c3a1;text-align:center;min-height:1.6em}
+aside{width:min(100%,330px)}
+aside h2{font:700 22px/1.3 "Aref Ruqaa",serif;margin:0 0 8px;color:#f0dcb4}
+#toc{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#toc button{width:100%;display:flex;gap:10px;align-items:center;text-align:start;background:transparent;border:0;border-radius:10px;padding:6px 12px;font-size:17px}
+#toc button span{color:var(--gold);min-width:2ch}
+#toc button[aria-current=true]{background:#3e2619;color:#fff}
+.note{font-size:14px;color:#b9a687;margin-top:14px;line-height:1.6}
+@media(max-width:860px){aside{width:min(100%,460px)}#toc{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+#toc button small{margin-inline-start:auto;color:#b9a687;font-size:14px}
+html.embed header,html.embed aside{display:none}
+html.embed main{padding:8px;gap:8px}
+html.embed #stage{width:min(100%,max(240px,calc((100vh - 110px)*9/16)));width:min(100%,max(240px,calc((100dvh - 110px)*9/16)))}
+.tb{width:100%;border-collapse:collapse;font:calc(3.9cqw*var(--k))/1.45 Amiri,serif;color:var(--nav)}
+.tb th{background:var(--mar);color:#fff;font-weight:700;padding:.6cqw 1cqw}
+.tb td{border-bottom:1px solid #7b1e2c33;padding:.5cqw 1cqw;text-align:start}
+.tb td:first-child{font-weight:700;color:var(--mar)}
+.mkl{display:flex;flex-wrap:wrap;justify-content:center;gap:2.6cqw 2.4cqw;font:calc(5cqw*var(--k))/1.5 Amiri,serif;color:#222;padding-bottom:2.5cqw}
+.mk{position:relative;display:inline-block;padding:0 .4cqw .3cqw}
+.mk.n{border-bottom:2px solid var(--nav)}
+.mk.v1,.mk.v2,.mk.v3{border-bottom:2px solid var(--red)}
+.mk.v1::before,.mk.v2::before,.mk.v3::before{content:"";position:absolute;left:0;right:0;bottom:-.62em;border-bottom:2px solid var(--red)}
+.mk::after{position:absolute;left:50%;transform:translateX(-50%);bottom:-.55em;font-size:.45em;line-height:1;color:var(--red);letter-spacing:.15em;white-space:nowrap}
+.mk.v1::after{content:"•"}.mk.v2::after{content:"••"}.mk.v3::after{content:"•••"}
+.mk.h::after{content:"●";color:var(--grn);font-size:.5em;bottom:-.75em}
+.tb .mkl{display:inline-flex;font-size:inherit;padding-bottom:1.4cqw}
+
+@media(prefers-reduced-motion:reduce){.pc,.chip,#hand{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>الدرس الثامن في النحو</h1>
+<p>منظومة الشبراوي: علامات النصب والجر، والممنوع من الصرف للعلمية وعلة أخرى، مرسومًا مشهدًا مشهدًا من تفريغ الدرس</p>
+</header>
+<div class="col">
+<div class="segs" id="segs"></div>
+<div id="stage" role="region" aria-label="مشاهد الدرس">
+<div class="shelf"><div id="board"></div></div>
+<div class="ban">شرح منظومة الشبراوي · الدرس الثامن</div>
+<div id="paper"></div>
+</div>
+<div class="now" id="now" aria-live="polite"></div>
+<div class="ctl">
+<button id="prev" type="button" aria-label="المشهد السابق">→ السابق</button>
+<button id="play" type="button" aria-label="إيقاف مؤقت">❚❚</button>
+<button id="next" type="button" aria-label="المشهد التالي">التالي ←</button>
+<button id="again" type="button" aria-label="إعادة المشهد">↻</button>
+</div>
+</div>
+<aside>
+<h2>المشاهد</h2>
+<ol id="toc"></ol>
+<p class="note">النص مأخوذ من تفريغ صوتي آلي للدرس، وكُتبت الآيات على رسم المصحف. الأبيات كما قرأها الشيخ في الدرس. الوقت بجانب كل مشهد هو موضعه في مقطع الدرس.</p>
+</aside>
+</main>
+<script src="/visuals/0MgU5vlaF18.js"></script>
+</body>
+</html>
