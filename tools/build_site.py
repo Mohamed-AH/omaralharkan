@@ -111,10 +111,11 @@ if os.path.isdir(vd):
         if not os.path.exists(js): print(f'visuals: {f} has no {vid}.js next to it, skipped'); continue
         page_html, code = open(os.path.join(vd, f), encoding='utf-8').read(), open(js, encoding='utf-8').read()
         if f'/visuals/{vid}.js' not in page_html: print(f'visuals: {f} does not load /visuals/{vid}.js, skipped'); continue
-        # older Safari (iOS 15, e.g. iPhone 7) has no container units: route them through --cq, which visuals/cq.js sets
+        # older Safari (iOS 15, e.g. iPhone 7) has no container units: route them through --cq, which visuals/kit.js sets
         page_html = re.sub(r'(?<![\w.-])(\d*\.?\d+)cqw\b', r'calc(\1 * var(--cq, 1cqw))', page_html)
         boxes = ','.join(sorted({sel.strip() for m in re.finditer(r'([^{}]+)\{[^}]*container-type', page_html) for sel in m.group(1).split(',')})) or '#stage'
-        page_html = page_html.replace(f'<script src="/visuals/{vid}.js">', f'<script src="/visuals/cq.js" data-containers="{html.escape(boxes)}"></script>\n<script src="/visuals/{vid}.js">', 1)
+        page_html = page_html.replace(f'<script src="/visuals/{vid}.js">', f'<script src="/visuals/kit.js" data-containers="{html.escape(boxes)}"></script>\n<script src="/visuals/{vid}.js">', 1)
+        page_html = page_html.replace('</head>', '<link rel="stylesheet" href="/visuals/kit.css">\n</head>', 1)  # after the page's own styles
         os.makedirs(os.path.join(OUT, 'visuals', vid))
         open(os.path.join(OUT, 'visuals', vid, 'index.html'), 'w', encoding='utf-8').write(page_html)
         # Safari 15 and older (iPhone 7) lose block-level consts inside functions declared in a block ("Can't find
@@ -125,7 +126,7 @@ if os.path.isdir(vd):
         # the scene list (start second, title) becomes chapters in the player and under the lesson's row
         if vid in ids: scenes[vid] = [[int(c), t] for t, c in re.findall(r"\{\s*t\s*:\s*'((?:[^'\\]|\\.)*)'\s*,\s*c\s*:\s*(\d+)", code)]
         else: print(f'visuals: {vid} is not a lesson in the catalog; its page is published but no lesson links to it')
-    shutil.copy(os.path.join(vd, 'cq.js'), os.path.join(OUT, 'visuals'))
+    for f in ('kit.js', 'kit.css'): shutil.copy(os.path.join(vd, f), os.path.join(OUT, 'visuals'))
     print(f'visuals: scenes for {len(scenes)} lesson(s)')
 os.makedirs(os.path.join(OUT, 'data'))
 json.dump({**C, 'visuals': scenes}, open(os.path.join(OUT, 'data', 'catalog.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

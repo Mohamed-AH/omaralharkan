@@ -303,3 +303,24 @@ footer a{display:inline-block;padding-block:6px}
 @media (max-width:640px){.chap{padding-inline:16px}.chap ol{grid-template-columns:1fr}}
 @media (max-width:900px){.player.scn-on .scene-now{display:none}}
 .now-t{flex-basis:160px}
+
+/* home: the series with scenes (a card in the hero for new visitors, a line for returning ones, a badge on its book card) */
+.scn-hero{flex:2 1 320px;display:flex;gap:18px;align-items:center;color:var(--ivory);background:rgba(248,244,234,.06);border:1px solid rgba(226,199,146,.35);border-radius:18px;padding:18px 20px}
+.scn-hero .board{width:72px;height:90px;flex:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35));transform:rotate(-3deg)}
+.scn-hero .ln{stroke-width:4;stroke-linecap:round;fill:none;stroke-dasharray:60;stroke-dashoffset:60;animation:scnline .7s ease-out forwards;animation-delay:.9s}
+.scn-hero .l2{animation-delay:1.35s}.scn-hero .l3{animation-delay:1.7s}.scn-hero .l4{animation-delay:2.1s}.scn-hero .l5{animation-delay:2.45s}.scn-hero .l6{animation-delay:2.8s}
+@keyframes scnline{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.scn-hero .ln{animation:none;stroke-dashoffset:0}}
+.scn-hero .tx{min-width:0;flex:1}
+.scn-hero .k{font-size:13px;color:var(--gold-l)}
+.scn-hero .t{font-family:var(--f-title);font-size:24px;font-weight:700;line-height:1.35}
+.scn-hero .s{font-size:13px;color:var(--mist);line-height:1.7;margin-top:2px}
+.scn-hero .act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.scn-hero .go{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--gold-l);color:var(--green);font-size:14px;font-weight:600}
+.scn-hero .act a{font-size:13px;color:var(--gold-l);text-decoration:none;padding-block:12px}
+.scn-hero .act a:hover{text-decoration:underline}
+.strip.scn-strip{margin-top:12px}
+.strip.scn-strip .k{display:inline-flex;align-items:center;gap:6px;color:#7b1e2c}
+.strip.scn-strip .go{color:#7b1e2c}
+.scb{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:1px 8px;border-radius:10px;background:#7b1e2c12;color:#7b1e2c;font-size:11px;font-weight:600;vertical-align:1px}
+@media (max-width:640px){.scn-hero{padding:16px}.scn-hero .board{width:56px;height:70px}.scn-hero .t{font-size:21px}}

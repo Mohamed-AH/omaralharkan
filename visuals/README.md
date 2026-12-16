@@ -16,9 +16,10 @@ http://localhost:8000/visuals/<video id>/ (plays on its own) and the lesson's bo
 
 ## What a scenes page must do (the first one, `2XOMEOolHGQ`, is the template)
 - `?embed`: hide the title and scene list, start paused, and fit the stage in the frame's height
-  (`html.embed #stage` uses `100dvh - 104px` for the segments, caption and buttons under it).
-- In `?embed`, hide the page's own play button (the player bar has one) and let a swipe on the stage go to the next or
-  previous scene (see the `touchstart`/`touchend` lines in `2XOMEOolHGQ.js`).
+  (the page's own value is fine; `kit.css` sets the one used in the player).
+- The build adds `visuals/kit.css` and `visuals/kit.js` to every scenes page: inside the player it tightens the layout,
+  hides the page's play button (the bar has one), and turns a swipe on the stage into a press of `#next` / `#prev`. So a
+  page needs `#stage`, `#next` and `#prev`, and nothing else for this.
 - Each scene is written `{t:'title',c:seconds,…}`, title first, then its start time in the video. The build reads these
   pairs to make the lesson's scene list (chapters under the lesson's row, marks on the seek bar, the scene name in the
   player), so keep that shape.
@@ -27,7 +28,7 @@ http://localhost:8000/visuals/<video id>/ (plays on its own) and the lesson's bo
   `{source:'lesson-scenes', type:'ready'|'play'|'pause'|'seek', t?}` and the player answers with a `sync`.
 
 ## Older iPhones
-Sizes in `cqw` (container units) are fine to use: the build rewrites them and adds `visuals/cq.js`, so they also work on
+Sizes in `cqw` (container units) are fine to use: the build rewrites them and adds `visuals/kit.js`, so they also work on
 iOS 15 and earlier (iPhone 7 and older), which have no container units and would otherwise show a blank stage. The build also runs each scenes script inside a
 function, because Safari 15 loses a block's `const` values in functions declared in that block.
 
