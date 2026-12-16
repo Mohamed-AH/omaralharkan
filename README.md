@@ -33,6 +33,11 @@ Workers & Pages → Create → Pages → Connect to Git → this repo.
 Every push (including the daily sync's commits) redeploys. `_headers` sets the security headers, including a
 Content-Security-Policy that allows only this site, Google Fonts and YouTube; a new outside service must be added there.
 
+## Lesson scenes (المشاهد)
+`visuals/<video id>.html` + `.js` are animated scenes that follow a lesson's video. Add the two files and push; the build
+publishes them at `/visuals/<id>/` and marks the lesson. See `visuals/README.md`. Only `/visuals/*` may be framed, and only
+by this site (`_headers`).
+
 ## Share images
 `og/` holds the 1200×630 pictures shown when a page is shared (one for the site, one per book). After adding a book, run
 `node tools/make_share_images.js` (needs Playwright) and commit `og/`. A book without a picture uses `og/site.jpg`.

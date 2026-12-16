@@ -98,9 +98,29 @@ for d in ('og', 'icons'):
     if os.path.isdir(os.path.join(ROOT, d)): shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d))
 for f in ('styles.css', 'app.js', 'feed.xml', '_headers', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'):
     shutil.copy(os.path.join(ROOT, f), OUT)
+# Lesson scenes: visuals/<video id>.html + visuals/<video id>.js. Each page is served at /visuals/<id>/ (a folder, so the
+# address and its ?embed work the same locally and on Cloudflare Pages), and the ids go into the catalog as "visuals"
+# ({id: [[start second, scene title], …]}) so the player shows «المشاهد» for those lessons. Nothing to edit by hand: add the two files and push.
+scenes, vd = {}, os.path.join(ROOT, 'visuals')
+if os.path.isdir(vd):
+    ids = {l[0] for b in C['books'] for x in b['exps'] for l in x['lessons']}
+    for f in sorted(os.listdir(vd)):
+        vid, ext = os.path.splitext(f)
+        if ext != '.html': continue
+        js = os.path.join(vd, vid + '.js')
+        if not os.path.exists(js): print(f'visuals: {f} has no {vid}.js next to it, skipped'); continue
+        page_html, code = open(os.path.join(vd, f), encoding='utf-8').read(), open(js, encoding='utf-8').read()
+        if f'/visuals/{vid}.js' not in page_html: print(f'visuals: {f} does not load /visuals/{vid}.js, skipped'); continue
+        os.makedirs(os.path.join(OUT, 'visuals', vid))
+        open(os.path.join(OUT, 'visuals', vid, 'index.html'), 'w', encoding='utf-8').write(page_html)
+        shutil.copy(js, os.path.join(OUT, 'visuals'))
+        # the scene list (start second, title) becomes chapters in the player and under the lesson's row
+        if vid in ids: scenes[vid] = [[int(c), t] for t, c in re.findall(r"\{\s*t\s*:\s*'((?:[^'\\]|\\.)*)'\s*,\s*c\s*:\s*(\d+)", code)]
+        else: print(f'visuals: {vid} is not a lesson in the catalog; its page is published but no lesson links to it')
+    print(f'visuals: scenes for {len(scenes)} lesson(s)')
 os.makedirs(os.path.join(OUT, 'data'))
-shutil.copy(os.path.join(ROOT, 'data', 'catalog.json'), os.path.join(OUT, 'data'))
-open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /search/\nDisallow: /mine/\nSitemap: {SITE}sitemap.xml\n')
+json.dump({**C, 'visuals': scenes}, open(os.path.join(OUT, 'data', 'catalog.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /search/\nDisallow: /mine/\nDisallow: /visuals/\nSitemap: {SITE}sitemap.xml\n')
 last = {b['id']: b['last'] for b in C['books']}
 sm = ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{last.get(u[len(SITE):].split("/")[1] if "/book/" in u else "", C["updated"]) or C["updated"]}</lastmod>') + '</url>' for u in urls)
 open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
