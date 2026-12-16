@@ -379,7 +379,7 @@ function progress() {
   if (!cur || !yt.getCurrentTime) return;
   const t = yt.getCurrentTime(), d = yt.getDuration() || cur.l[3];
   $('#cur').textContent = fmt(t); $('#dur').textContent = fmt(d);
-  if (d) $('#seek').value = Math.round(t / d * 1000);
+  if (d && !seeking) $('#seek').value = Math.round(t / d * 1000);
   syncScenes(); showScene(t, d);
   if (Math.floor(t) % 5 === 0) {
     if (d > 60 && (t >= d * .95 || d - t <= 30)) finish();
@@ -399,6 +399,23 @@ const skip = s => { if (yt && yt.getCurrentTime) { const t = Math.max(0, yt.getC
 $('#pp').onclick = () => { if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); };
 $('#back').onclick = () => skip(-15); $('#fwd').onclick = () => skip(30); $('#next').onclick = next;
 $('#seek').oninput = e => { if (yt && yt.getDuration) { const d = yt.getDuration(), t = e.target.value / 1000 * d; yt.seekTo(t, true); syncScenes(); showScene(t, d); } };
+/* Touch and mouse on the seek bar are handled here rather than by the browser's slider, which older iPhones (iOS 15)
+   only move by the thumb and draw left-to-right. Tap anywhere or drag; the start of the lesson is on the right. */
+let seeking = false;
+(() => {
+  const trk = $('.seek .trk'), inp = $('#seek');
+  const at = x => { const r = inp.getBoundingClientRect(); return Math.min(1, Math.max(0, (r.right - x) / r.width)); };
+  const move = (x, done) => {
+    if (!yt || !yt.getDuration) return;
+    const f = at(x), d = yt.getDuration() || (cur && cur.l[3]) || 0; inp.value = Math.round(f * 1000);
+    $('#cur').textContent = fmt(f * d); showScene(f * d, d);
+    yt.seekTo(f * d, done); if (done) syncScenes();
+  };
+  trk.addEventListener('pointerdown', e => { if (e.button > 0) return; seeking = true; try { trk.setPointerCapture(e.pointerId); } catch { } move(e.clientX, false); e.preventDefault(); });
+  trk.addEventListener('pointermove', e => { if (seeking) move(e.clientX, false); });
+  const end = e => { if (!seeking) return; seeking = false; move(e.clientX, true); };
+  trk.addEventListener('pointerup', end); trk.addEventListener('pointercancel', () => { seeking = false; });
+})();
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 const showSpeed = () => { const v = AR(String(speed).replace('.', '٫')) + '×'; $('#speed').textContent = v; $('#speed').setAttribute('aria-label', 'سرعة التشغيل ' + v); };
 $('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; store.set('speed', speed); showSpeed(); if (yt && yt.setPlaybackRate) yt.setPlaybackRate(speed); syncScenes(); };
