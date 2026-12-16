@@ -60,23 +60,47 @@ function contCard(x, big) {
       <div class="s">${esc(title(l))}${l[3] && at ? `، بقي ${mins(l[3] - at)}` : ''}</div></div></div>
     <div class="bar"><i style="width:${p.toFixed(1)}%"></i></div></button>`;
 }
+const hasScn = b => b.exps.some(e => e.lessons.some(l => SCN[l[0]]));
 function bookCard(b, i) {
   const all = b.exps[0].lessons, done = all.filter(l => heard.has(l[0])).length;
   return `<a class="card rise" style="animation-delay:${(.1 + i * .05).toFixed(2)}s" href="/book/${b.id}/">
-    <span class="c">${esc(b.cat)}</span><span class="t">${esc(b.title)}</span>
+    <span class="c">${esc(b.cat)}${hasScn(b) ? `<span class="scb">${I.scn} بالمشاهد</span>` : ''}</span><span class="t">${esc(b.title)}</span>
     ${done ? `<span class="bar"><i style="width:${(done / all.length * 100).toFixed(1)}%"></i></span>` : ''}
     <span class="m"><span>${dars(b.count)}</span><span class="${b.ongoing ? 'on' : ''}">${b.ongoing ? 'يُشرح الآن' : 'آخر درس ' + hyear(b.last)}</span></span></a>`;
 }
 
+// The series with animated scenes, chosen from the data: the book explanation with the most lessons that have scenes.
+function featured() {
+  let best = null;
+  for (const b of C.books) b.exps.forEach((e, ei) => {
+    const ls = e.lessons.filter(l => SCN[l[0]]);
+    if (ls.length && (!best || ls.length > best.ls.length)) best = { b, ei, ls };
+  });
+  if (best) best.next = best.ls.find(l => !heard.has(l[0])) || best.ls[0];
+  return best;
+}
+const BOARD = `<svg class="board" viewBox="0 0 96 120" aria-hidden="true"><rect x="2" y="2" width="92" height="116" rx="12" fill="#f2e9d6"/>
+  <rect x="10" y="10" width="76" height="44" rx="4" fill="#fbfbf6" stroke="#d8d2c4" stroke-width="2"/>
+  <path class="ln" d="M74 24H40" stroke="#cf2638"/><path class="ln l2" d="M74 38H52" stroke="#1c5cc4"/><path class="ln l3" d="M46 38H24" stroke="#cf2638"/>
+  <rect x="22" y="50" width="52" height="11" rx="5.5" fill="#7b1e2c"/>
+  <path class="ln l4" d="M76 78H20" stroke="#1e2b47" opacity=".55"/><path class="ln l5" d="M70 92H26" stroke="#1e2b47" opacity=".55"/><path class="ln l6" d="M64 104H32" stroke="#7b1e2c" opacity=".8"/></svg>`;
+function scnHero(f) {
+  const n = f.ls.length, all = f.b.exps[f.ei].lessons.length;
+  return `<div class="scn-hero rise" style="animation-delay:.35s">${BOARD}
+    <div class="tx"><div class="k">جديد · بالمشاهد</div><div class="t">${esc(f.b.title)}</div>
+      <div class="s">${n === all ? (n > 2 ? `${AR(n)} ${n <= 10 ? 'دروس' : 'درساً'} ` : dars(n) + ' ') : `${dars(n)} من الشرح `}تُرسم فيها كلمات الشيخ على السبورة وأنت تستمع، مشهداً مشهداً.</div>
+      <div class="act"><button class="go" type="button" data-scn-at="${f.next[0]}">${I.play} ${f.next === f.ls[0] && !resume[f.next[0]] ? 'ابدأ' : 'تابع'} ${esc(title(f.next))}</button>
+      <a href="${bookUrl(f.b.id, f.ei)}">كل الدروس ←</a></div></div></div>`;
+}
 let catFilter = 'الكل', bookSort = 'cat', bookStatus = 'all';
 function home() {
-  const x = current();
+  const x = current(), feat = featured();
   setHero(`<div class="hero"><div class="who">
       <small class="rise">دروس فضيلة الشيخ</small>
       <h1 class="rise" style="animation-delay:.12s">عمر بن حَمَد الحَرْكان</h1>
       <div class="line draw" aria-hidden="true"></div>
       <p class="rise" style="animation-delay:.25s">شروح المتون العلمية مرتبة كتاباً كتاباً؛ تستمع، وتكمل من حيث توقفت.</p></div>
-    ${x ? contCard(x, true) : ''}</div>`);
+    ${x ? contCard(x, true) : feat ? scnHero(feat) : ''}</div>`);
   const nl = VID[C.latest[0]?.[0]];
   const cats = ['الكل', ...C.cats.map(c => c.name)];
   let books = C.books.filter(b => (catFilter === 'الكل' || b.cat === catFilter) && (bookStatus === 'all' || (bookStatus === 'on') === b.ongoing));
@@ -89,6 +113,9 @@ function home() {
     ${nl ? `<div class="strip rise" style="animation-delay:.45s"><span class="k">${nl.l[4] === C.updated ? 'جديد اليوم' : 'أحدث درس'}</span>
       <a class="t" href="/book/${nl.b.id}/">${esc(nl.b.title)}: ${esc(title(nl.l))}</a><span class="d">${hijri(nl.l[4])}، ${mins(nl.l[3])}</span>
       <button class="go" type="button" data-play="${nl.l[0]}">استمع ←</button></div>` : ''}
+    ${x && feat && !feat.ls.every(l => heard.has(l[0])) ? `<div class="strip scn-strip rise" style="animation-delay:.5s"><span class="k">${I.scn} بالمشاهد</span>
+      <a class="t" href="${bookUrl(feat.b.id, feat.ei)}">${esc(feat.b.title)}: ${dars(feat.ls.length)} مرسومة مشهداً مشهداً</a>
+      <button class="go" type="button" data-scn-at="${feat.next[0]}">شاهد ←</button></div>` : ''}
     ${catFilter === 'الكل' ? `<section class="block"><div class="head"><div><h2>يُشرح الآن</h2><div class="n">شروح قائمة تُضاف إليها الدروس</div></div></div>
       <div class="grid">${ongoing.map(bookCard).join('')}</div></section>` : ''}
     <section class="block" id="all"><div class="head"><div><h2>الشروح</h2><div class="n">${AR(books.length)} من ${AR(C.books.length)} شرحاً وسلسلة</div></div>
