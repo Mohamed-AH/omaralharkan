@@ -26,6 +26,10 @@ http://localhost:8000/visuals/<video id>/ (plays on its own) and the lesson's bo
   change, every second while playing, and after any seek; the page shows the scene whose `c` ≤ `t`. The page may send
   `{source:'lesson-scenes', type:'ready'|'play'|'pause'|'seek', t?}` and the player answers with a `sync`.
 
+## Older iPhones
+Sizes in `cqw` (container units) are fine to use: the build rewrites them and adds `visuals/cq.js`, so they also work on
+iOS 15 and earlier (iPhone 7 and older), which have no container units and would otherwise show a blank stage.
+
 ## Timing
 Scene times come from the transcript. If every scene is early or late by the same amount, add or take away that many
 seconds from each `c:`. Open the video at a scene's time (`https://youtu.be/<id>?t=<c>`) to check two or three.
