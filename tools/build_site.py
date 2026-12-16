@@ -117,7 +117,11 @@ if os.path.isdir(vd):
         page_html = page_html.replace(f'<script src="/visuals/{vid}.js">', f'<script src="/visuals/cq.js" data-containers="{html.escape(boxes)}"></script>\n<script src="/visuals/{vid}.js">', 1)
         os.makedirs(os.path.join(OUT, 'visuals', vid))
         open(os.path.join(OUT, 'visuals', vid, 'index.html'), 'w', encoding='utf-8').write(page_html)
-        shutil.copy(js, os.path.join(OUT, 'visuals'))
+        # Safari 15 and older (iPhone 7) lose block-level consts inside functions declared in a block ("Can't find
+        # variable"), so a script written as one { … } block runs inside a function instead
+        body = code.strip()
+        if body.startswith('{') and body.endswith('}'): body = body[1:-1]
+        open(os.path.join(OUT, 'visuals', vid + '.js'), 'w', encoding='utf-8').write('(function () {\n' + body + '\n})();\n')
         # the scene list (start second, title) becomes chapters in the player and under the lesson's row
         if vid in ids: scenes[vid] = [[int(c), t] for t, c in re.findall(r"\{\s*t\s*:\s*'((?:[^'\\]|\\.)*)'\s*,\s*c\s*:\s*(\d+)", code)]
         else: print(f'visuals: {vid} is not a lesson in the catalog; its page is published but no lesson links to it')

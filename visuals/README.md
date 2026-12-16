@@ -28,7 +28,8 @@ http://localhost:8000/visuals/<video id>/ (plays on its own) and the lesson's bo
 
 ## Older iPhones
 Sizes in `cqw` (container units) are fine to use: the build rewrites them and adds `visuals/cq.js`, so they also work on
-iOS 15 and earlier (iPhone 7 and older), which have no container units and would otherwise show a blank stage.
+iOS 15 and earlier (iPhone 7 and older), which have no container units and would otherwise show a blank stage. The build also runs each scenes script inside a
+function, because Safari 15 loses a block's `const` values in functions declared in that block.
 
 ## Timing
 Scene times come from the transcript. If every scene is early or late by the same amount, add or take away that many
