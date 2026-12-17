@@ -58,10 +58,19 @@ if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
 urls = []
 
-# home
+# home: the library at a glance, counted from the catalog (app.js counts the same way)
+def tamyiz(n, few, many, sing):
+    r = n % 100
+    return sing if r <= 2 else few if r <= 10 else many
+grp = lambda n: f'{n:,}'.replace(',', '٬').translate(AR)
+LS = [l for b in C['books'] for x in b['exps'] for l in x['lessons']]
+HRS = sum(l[3] or 0 for l in LS) // 3600
+f = lambda n, w: f'<span><b>{grp(n)}</b> {w}</span>'
+STATS = (f'<div class="stats"><a href="/lessons/">{f(len(LS), tamyiz(len(LS), "دروس", "درساً", "درس"))}</a>'
+         f'{f(HRS, tamyiz(HRS, "ساعات", "ساعة", "ساعة"))}{f(len(C["books"]), tamyiz(len(C["books"]), "شروح وسلاسل", "شرحاً وسلسلة", "شرح وسلسلة"))}</div>')
 cards = ''.join(f'<li><a href="/book/{b["id"]}/">{e(b["title"])}</a> ({dars(b["count"])})</li>' for b in C['books'])
 urls.append(page('', NAME, 'شروح المتون العلمية لفضيلة الشيخ عمر بن حمد الحركان: كتاب التوحيد، صحيح البخاري، شرح السنة للبربهاري، الرحيق المختوم وغيرها، مرتبة كتاباً كتاباً مع الاستماع والمتابعة.',
-                 f'<div class="hero"><div class="who"><small>دروس فضيلة الشيخ</small><h1>عمر بن حَمَد الحَرْكان</h1></div></div>',
+                 f'<div class="hero"><div class="who"><small>دروس فضيلة الشيخ</small><h1>عمر بن حَمَد الحَرْكان</h1>{STATS}</div></div>',
                  f'<section class="block"><h2>الشروح</h2><ul>{cards}</ul></section>',
                  ld={'@context': 'https://schema.org', '@graph': [
                      {'@type': 'WebSite', 'name': NAME, 'url': SITE, 'inLanguage': 'ar',
