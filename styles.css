@@ -45,6 +45,13 @@ button{cursor:pointer}
 .hero small{font-size:15px;color:var(--mist);font-weight:300}
 .hero h1{margin:4px 0 0;font-family:var(--f-name);font-weight:700;font-size:clamp(46px,7vw,84px);line-height:1.25}
 .hero .line{width:160px;height:1px;background:var(--gold-l);margin-top:16px}
+.hero .stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 0;margin-top:22px;font-size:14px;font-weight:300;color:var(--mist)}
+.hero .stats>span,.hero .stats>a>span{display:inline-block;padding-inline:0 18px;margin-inline:0 18px;border-inline-end:1px solid rgba(226,199,146,.28);line-height:1.2}
+.hero .stats>span:last-child{border:0;margin:0;padding:0}
+.hero .stats a{text-decoration:none}
+.hero .stats a:hover b{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.hero .stats b{font-family:var(--f-title);font-weight:700;font-size:26px;color:var(--gold-l);margin-inline-end:4px}
+@media (max-width:640px){.hero .stats>span,.hero .stats>a>span{padding-inline-end:12px;margin-inline-end:12px}.hero .stats b{font-size:22px}}
 .hero p{margin:18px 0 0;font-size:16px;font-weight:300;line-height:1.9;color:#DCD5C4;max-width:520px}
 .cont{flex:2 1 320px;display:block;text-decoration:none;color:var(--ivory);background:rgba(248,244,234,.06);border:1px solid rgba(226,199,146,.35);border-radius:18px;padding:20px 22px;text-align:right;width:100%}
 .cont .row{display:flex;align-items:center;gap:16px}

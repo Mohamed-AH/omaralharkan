@@ -92,6 +92,15 @@ function scnHero(f) {
       <div class="act"><button class="go" type="button" data-scn-at="${f.next[0]}">${I.play} ${f.next === f.ls[0] && !resume[f.next[0]] ? 'ابدأ' : 'تابع'} ${esc(title(f.next))}</button>
       <a href="${bookUrl(f.b.id, f.ei)}">كل الدروس ←</a></div></div></div>`;
 }
+// The library at a glance, counted from the catalog (rebuilt daily), so it grows with every new lesson.
+const tamyiz = (n, few, many, sing) => { const r = n % 100; return r <= 2 ? sing : r <= 10 ? few : many; };
+const grp = n => AR(n.toLocaleString('en-US')).replace(/,/g, '٬');
+function stats() {
+  const ls = C.books.flatMap(b => b.exps.flatMap(e => e.lessons)), hrs = Math.floor(ls.reduce((s, l) => s + (l[3] || 0), 0) / 3600);
+  const f = (n, w) => `<span><b>${grp(n)}</b> ${w}</span>`;
+  return `<div class="stats rise" style="animation-delay:.3s"><a href="/lessons/">${f(ls.length, tamyiz(ls.length, 'دروس', 'درساً', 'درس'))}</a>
+    ${f(hrs, tamyiz(hrs, 'ساعات', 'ساعة', 'ساعة'))}${f(C.books.length, tamyiz(C.books.length, 'شروح وسلاسل', 'شرحاً وسلسلة', 'شرح وسلسلة'))}</div>`;
+}
 let catFilter = 'الكل', bookSort = 'cat', bookStatus = 'all';
 function home() {
   const x = current(), feat = featured();
@@ -99,7 +108,8 @@ function home() {
       <small class="rise">دروس فضيلة الشيخ</small>
       <h1 class="rise" style="animation-delay:.12s">عمر بن حَمَد الحَرْكان</h1>
       <div class="line draw" aria-hidden="true"></div>
-      <p class="rise" style="animation-delay:.25s">شروح المتون العلمية مرتبة كتاباً كتاباً؛ تستمع، وتكمل من حيث توقفت.</p></div>
+      <p class="rise" style="animation-delay:.25s">شروح المتون العلمية مرتبة كتاباً كتاباً؛ تستمع، وتكمل من حيث توقفت.</p>
+      ${stats()}</div>
     ${x ? contCard(x, true) : feat ? scnHero(feat) : ''}</div>`);
   const nl = VID[C.latest[0]?.[0]];
   const cats = ['الكل', ...C.cats.map(c => c.name)];
