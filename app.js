@@ -120,6 +120,7 @@ function home() {
   const big = books.filter(b => b.count >= 10), small = books.filter(b => b.count < 10);
   const ongoing = C.books.filter(b => b.ongoing);
   main.innerHTML = `
+    <div id="dj-live"></div>
     ${nl ? `<div class="strip rise" style="animation-delay:.45s"><span class="k">${nl.l[4] === C.updated ? 'جديد اليوم' : 'أحدث درس'}</span>
       <a class="t" href="/book/${nl.b.id}/">${esc(nl.b.title)}: ${esc(title(nl.l))}</a><span class="d">${hijri(nl.l[4])}، ${mins(nl.l[3])}</span>
       <button class="go" type="button" data-play="${nl.l[0]}">استمع ←</button></div>` : ''}
