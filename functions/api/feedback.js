@@ -2,6 +2,7 @@
 import { db, json, clip } from '../../analytics/db.js';
 
 export async function onRequestPost({ request, env }) {
+  if (!env.DB) return json({ ok: false }, 503);
   const text = await request.text();
   if (text.length > 4000) return json({ ok: false }, 413);
   let b; try { b = JSON.parse(text); } catch { return json({ ok: false }, 400); }

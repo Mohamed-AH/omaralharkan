@@ -7,6 +7,7 @@ import { tg, sendSummary } from '../../../analytics/notify.js';
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 
 export async function onRequest({ request, env, params }) {
+  if (!env.DB) return json({ error: 'The DB binding is missing: see README, Analytics' }, 503);
   const me = await admin(request, env);
   if (!me) return json({ error: 'not an admin' }, 403);
   const DB = await db(env), url = new URL(request.url), path = (params.path || []).join('/'), m = request.method;
