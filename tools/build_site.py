@@ -103,7 +103,7 @@ page('mine/', f'ما أتابعه | {NAME}', 'الدروس التي تتابعه
 nf = TPL.replace('<title>دروس الشيخ عمر بن حمد الحركان</title>', f'<title>الصفحة غير موجودة | {NAME}</title>').replace('</head>', '<meta name="robots" content="noindex">\n</head>', 1)
 open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(nf)
 
-for d in ('og', 'icons'):
+for d in ('og', 'icons', 'stats'):  # stats/: the admins' analytics page (its data comes from functions/api/admin)
     if os.path.isdir(os.path.join(ROOT, d)): shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d))
 for f in ('styles.css', 'app.js', 'feed.xml', '_headers', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'):
     shutil.copy(os.path.join(ROOT, f), OUT)
@@ -139,7 +139,7 @@ if os.path.isdir(vd):
     print(f'visuals: scenes for {len(scenes)} lesson(s)')
 os.makedirs(os.path.join(OUT, 'data'))
 json.dump({**C, 'visuals': scenes}, open(os.path.join(OUT, 'data', 'catalog.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /search/\nDisallow: /mine/\nDisallow: /visuals/\nSitemap: {SITE}sitemap.xml\n')
+open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /search/\nDisallow: /mine/\nDisallow: /visuals/\nDisallow: /stats/\nSitemap: {SITE}sitemap.xml\n')
 last = {b['id']: b['last'] for b in C['books']}
 sm = ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{last.get(u[len(SITE):].split("/")[1] if "/book/" in u else "", C["updated"]) or C["updated"]}</lastmod>') + '</url>' for u in urls)
 open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')

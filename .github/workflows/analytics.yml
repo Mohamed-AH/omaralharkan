@@ -1,0 +1,28 @@
+name: Analytics daily job
+
+# Once a day: drops raw analytics events older than RETENTION_DAYS and, on Fridays, sends the weekly summary
+# to the admins who turned it on (see functions/api/cron.js). Needs the CRON_SECRET repository secret, the same
+# value as the CRON_SECRET variable in the Cloudflare Pages project.
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 08:00 Riyadh time
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Send the weekly summary now"
+        type: boolean
+        default: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the site
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://omaralharkan.com/' }}
+          FORCE: ${{ inputs.force && '?force=1' || '' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET is not set; skipping"; exit 0; fi
+          curl -fsS -X POST "${SITE_URL%/}/api/cron${FORCE}" -H "Authorization: Bearer $CRON_SECRET"

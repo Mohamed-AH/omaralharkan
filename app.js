@@ -32,6 +32,73 @@ let speed = store.get('speed', 1);
 const lastVisit = store.get('visit', '');
 const saveHeard = () => store.set('heard', [...heard]);
 
+/* ---------- anonymous statistics: what visitors find useful (read by the site's admins on /stats/) ----------
+   No cookies and nothing personal: a random visitor id that this browser replaces every 30 days, a session id that
+   ends with the tab, and the kind of device. Nothing is sent when the browser asks sites not to track. */
+const stat = (() => {
+  const off = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const today = new Date().toISOString().slice(0, 10);
+  let id = store.get('sid', null);
+  if (!id || !(id.exp > Date.now())) { id = { v: rnd(8), exp: Date.now() + 30 * 864e5 }; store.set('sid', id); }
+  const first = store.get('first', today); store.set('first', first);
+  let ses; try { ses = sessionStorage.getItem('so:ses'); if (!ses) { ses = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('so:ses', ses); } } catch { ses = Math.random().toString(36).slice(2, 10); }
+  const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const dev = (coarse ? (Math.min(screen.width, screen.height) < 600 ? 'm' : 't') : 'd') + (app ? '-app' : '');
+  const source = () => {
+    const u = new URLSearchParams(location.search).get('utm_source'); if (u) return u.toLowerCase().slice(0, 24);
+    let h = ''; try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\.|^m\./, '') : ''; } catch { }
+    if (!h) return app ? 'app' : 'direct';
+    if (h === location.hostname) return null;
+    const known = [[/youtube\.com$|youtu\.be$/, 'youtube'], [/whatsapp|wa\.me$/, 'whatsapp'], [/^t\.me$|telegram/, 'telegram'], [/google\./, 'google'],
+      [/bing\.com$/, 'bing'], [/^t\.co$|^x\.com$|twitter\.com$/, 'x'], [/facebook\.com$|fb\.com$|fb\.me$/, 'facebook'], [/instagram\.com$/, 'instagram'], [/snapchat\.com$/, 'snapchat']];
+    for (const [re, k] of known) if (re.test(h)) return k;
+    return h.slice(0, 24);
+  };
+  const q = []; let timer = null, lastPath = null, entry = true, lastSearch = '', searchT = null;
+  function flush(beacon) {
+    clearTimeout(timer); timer = null; if (!q.length) return;
+    const body = JSON.stringify({ v: id.v, s: ses, d: dev, e: q.splice(0, 30) });
+    if (beacon && navigator.sendBeacon) navigator.sendBeacon('/api/e', new Blob([body], { type: 'text/plain' }));
+    else fetch('/api/e', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => { });
+    if (q.length) flush(beacon);
+  }
+  function track(t, o) { if (off) return; q.push({ t, ...o }); if (q.length >= 20) flush(); else if (!timer) timer = setTimeout(flush, 10000); }
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { listenFlush(); flush(true); } });
+  addEventListener('pagehide', () => { listenFlush(); flush(true); });
+  addEventListener('appinstalled', () => track('install', { k: 'installed' }));
+  // a page seen: once per address (changing a filter on the same page is a «filter», not a new view)
+  function view(page, book) {
+    if (location.pathname === lastPath) return; lastPath = location.pathname;
+    const o = { page, book, n: Math.round((Date.parse(today) - Date.parse(first)) / 864e5) };
+    let isEntry = entry; entry = false;
+    try { if (sessionStorage.getItem('so:in')) isEntry = false; else sessionStorage.setItem('so:in', '1'); } catch { }
+    if (isEntry) { o.ref = source(); if (app) track('install', { k: 'opened' }); }
+    track('view', o);
+  }
+  // a search, once the visitor stops typing for a moment
+  function search(text, results, book) {
+    const v = norm(text).trim().replace(/\s+/g, ' ').slice(0, 80); if (v.length < 2) return;
+    clearTimeout(searchT);
+    searchT = setTimeout(() => { if (v === lastSearch) return; lastSearch = v; track('search', { v, n: results, book }); }, 1500);
+  }
+  // listening time: counted only while the player is playing, sent every 5 minutes and when it stops
+  let L = null;
+  function listenTick(x, t, d) {
+    const now = Date.now();
+    if (!L || L.vid !== x.l[0]) { listenFlush(); L = { vid: x.l[0], book: x.b.id, num: x.l[1], sec: 0, last: now, t, d }; return; }
+    L.sec += Math.min(70, (now - L.last) / 1000); L.last = now; L.t = t; L.d = d;
+    if (L.sec >= 300) listenFlush(true);
+  }
+  function listenFlush(keep) {
+    if (L && L.sec >= 1) track('listen', { vid: L.vid, book: L.book, num: L.num, n: Math.round(L.sec), pos: L.d ? Math.min(1, L.t / L.d) : null, v: String(speed) });
+    if (keep && L) L.sec = 0; else L = null;
+  }
+  return { track, view, search, listenTick, listenFlush };
+})();
+let playFrom = 'list';  // where the next play() was started from: list, resume, latest, continue, search, scenes, next, auto
+
 /* ---------- catalog ---------- */
 let C, BOOK = {}, VID = {}, SCN = {};  // SCN: video id -> [[start second, scene title], …] (built from visuals/)
 const title = (l) => l[2] || `الدرس ${AR(l[1])}`;
@@ -243,6 +310,7 @@ function bookPage(id, ei = 0) {
   const done = e.lessons.filter(l => heard.has(l[0])).length;
   let rows = applyFilters(e.lessons.map((l, i) => ({ l, b, i })), q);
   rows.sort(SORTS[q.sort] ? SORTS[q.sort][1] : SORTS.num[1]);
+  if (q.q) stat.search(q.q, rows.length, id);
   const pages = Math.max(1, Math.ceil(rows.length / PER)), page = Math.min(Math.max(1, +q.page || 1), pages);
   const shown = rows.slice((page - 1) * PER, page * PER);
   const cur = current(), now = cur && cur.b === b ? cur.l[0] : null;
@@ -275,6 +343,7 @@ function lessonsPage() {
   const all = []; for (const b of C.books) b.exps.forEach(e => e.lessons.forEach((l, i) => all.push({ l, b, i })));
   let rows = applyFilters(all, q);
   rows.sort(SORTS[q.sort] ? SORTS[q.sort][1] : SORTS.new[1]);
+  if (q.q) stat.search(q.q, rows.length);
   const pages = Math.max(1, Math.ceil(rows.length / PER)), page = Math.min(Math.max(1, +q.page || 1), pages);
   const shown = rows.slice((page - 1) * PER, page * PER);
   const pool = q.cat ? C.books.filter(b => b.cat === q.cat) : C.books;
@@ -331,6 +400,7 @@ function route() {
   else if (parts[0] === 'lessons') { if (document.activeElement !== $('#q')) $('#q').value = Q().q || ''; lessonsPage(); }
   else if (parts[0] === 'mine') mine();
   else notFound();
+  stat.view(!parts.length ? 'home' : parts[0] === 'book' && BOOK[parts[1]] ? 'book' : ['lessons', 'mine'].includes(parts[0]) ? parts[0] : '404', parts[0] === 'book' && BOOK[parts[1]] ? parts[1] : undefined);
   const bk = parts[0] === 'book' && BOOK[parts[1]], lab = bk && bk.exps.length > 1 && (bk.exps[Math.min((+parts[2] || 1) - 1, bk.exps.length - 1)] || {}).label;
   document.title = (bk ? bk.title + (lab ? ` (${lab})` : '') + ' | ' : parts[0] === 'mine' ? 'ما أتابعه | ' : parts[0] === 'lessons' ? (Q().q ? `«${Q().q}» | ` : 'كل الدروس | ') : '') + 'دروس الشيخ عمر بن حمد الحركان';
 }
@@ -344,6 +414,17 @@ function arrived() {
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
+  const sq = location.pathname.startsWith('/lessons') && Q().q;
+  if (sq && (t.dataset.play || t.dataset.scnAt || t.classList.contains('card')) && main.contains(t)) {
+    const li = t.closest('li'), list = li && li.parentElement;
+    stat.track('pick', { k: t.classList.contains('card') ? 'book' : 'lesson', v: norm(sq).trim().replace(/\s+/g, ' ').slice(0, 80),
+      n: list ? [...list.children].indexOf(li) + 1 + ((+Q().page || 1) - 1) * 30 : null });
+  }
+  if (t.dataset.play || t.dataset.scnAt) playFrom = t.closest('.cont') ? 'resume' : t.closest('.strip:not(.scn-strip)') ? 'latest' : t.closest('.scn-hero,.scn-call,.chap,.scn-strip') || t.dataset.scnAt ? 'scenes'
+    : sq ? 'search' : t.closest('.tools') ? 'continue' : 'list';
+  if (t.dataset.cat) stat.track('filter', { k: 'cat', v: t.dataset.cat, page: 'home' });
+  if (t.dataset.scnOnly) stat.track('filter', { k: 'st', v: 'scn', page: 'book' });
+  if (t.dataset.clear) stat.track('filter', { k: 'clear', v: t.dataset.clear, page: location.pathname.split('/')[1] || 'home' });
   if (t.dataset.play) { play(t.dataset.play); return; }
   if (t.dataset.scnOnly) { setQ({ st: 'scn' }, true); return; }
   if (t.dataset.scenes) { chapters(t.closest('.lesson'), t.dataset.scenes); return; }
@@ -358,6 +439,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.q || t.id === 'bsort' || t.id === 'bstat') stat.track('filter', { k: t.dataset.q || t.id, v: t.value.slice(0, 40), page: location.pathname.split('/')[1] || 'home' });
   if (t.dataset.q) { const patch = { [t.dataset.q]: t.value }; if (t.dataset.q === 'cat') patch.book = ''; setQ(patch, true); }
   if (t.id === 'bsort') { bookSort = t.value; home(); }
   if (t.id === 'bstat') { bookStatus = t.value; home(); }
@@ -384,6 +466,7 @@ window.onYouTubeIframeAPIReady = () => {
 function play(vid, at) {
   const x = VID[vid]; if (!x) return;
   if (at != null && cur && cur.l[0] === vid && ytReady) { yt.seekTo(at, true); yt.playVideo(); syncScenes(); return; }
+  stat.listenFlush(); stat.track('play', { vid, book: x.b.id, num: x.l[1], k: playFrom }); playFrom = 'list';
   cur = x; pendingStart = at != null ? at : heard.has(vid) ? 0 : (resume[vid] || 0);
   recent = [{ v: vid, b: x.b.id, e: x.ei }, ...recent.filter(r => r.b !== x.b.id)].slice(0, 12); store.set('recent', recent);
   P.hidden = false; $('#nowT').textContent = title(x.l); $('#nowB').textContent = `— ${x.b.title}، الدرس ${AR(x.l[1])}`;
@@ -396,7 +479,7 @@ function play(vid, at) {
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: title(x.l), artist: 'الشيخ عمر بن حمد الحركان', album: x.b.title,
       artwork: [{ src: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`, sizes: '480x360', type: 'image/jpeg' }] });
-    navigator.mediaSession.setActionHandler('nexttrack', next);
+    navigator.mediaSession.setActionHandler('nexttrack', () => { playFrom = 'next'; next(); });
     navigator.mediaSession.setActionHandler('seekbackward', () => skip(-15));
     navigator.mediaSession.setActionHandler('seekforward', () => skip(30));
   }
@@ -410,12 +493,14 @@ function onState(ev) {
   syncScenes();
   $('#pp').innerHTML = playing ? I.pause : I.play; $('#pp').setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل');
   clearInterval(tick);
+  if (cur) { const t = yt.getCurrentTime ? yt.getCurrentTime() : 0, d = (yt.getDuration && yt.getDuration()) || cur.l[3]; stat.listenTick(cur, t, d); if (!playing) stat.listenFlush(); }
   if (playing) { yt.setPlaybackRate(speed); tick = setInterval(progress, 1000); }
-  if (ev.data === YT.PlayerState.ENDED) { finish(); next(); }
+  if (ev.data === YT.PlayerState.ENDED) { finish(); playFrom = 'auto'; next(); }
 }
 function progress() {
   if (!cur || !yt.getCurrentTime) return;
   const t = yt.getCurrentTime(), d = yt.getDuration() || cur.l[3];
+  stat.listenTick(cur, t, d);
   $('#cur').textContent = fmt(t); $('#dur').textContent = fmt(d);
   if (d && !seeking) $('#seek').value = Math.round(t / d * 1000);
   syncScenes(); showScene(t, d);
@@ -427,6 +512,7 @@ function progress() {
 function finish() {
   if (!cur || heard.has(cur.l[0])) return;
   heard.add(cur.l[0]); delete resume[cur.l[0]]; saveHeard(); store.set('resume', resume);
+  stat.track('complete', { vid: cur.l[0], book: cur.b.id, num: cur.l[1] });
 }
 function next() {
   if (!cur) return;
@@ -435,7 +521,7 @@ function next() {
 }
 const skip = s => { if (yt && yt.getCurrentTime) { const t = Math.max(0, yt.getCurrentTime() + s); yt.seekTo(t, true); syncScenes(); showScene(t, yt.getDuration()); } };
 $('#pp').onclick = () => { if (!yt || !yt.getPlayerState) return; yt.getPlayerState() === YT.PlayerState.PLAYING ? yt.pauseVideo() : yt.playVideo(); };
-$('#back').onclick = () => skip(-15); $('#fwd').onclick = () => skip(30); $('#next').onclick = next;
+$('#back').onclick = () => skip(-15); $('#fwd').onclick = () => skip(30); $('#next').onclick = () => { playFrom = 'next'; next(); };
 $('#seek').oninput = e => { if (yt && yt.getDuration) { const d = yt.getDuration(), t = e.target.value / 1000 * d; yt.seekTo(t, true); syncScenes(); showScene(t, d); } };
 /* Touch and mouse on the seek bar are handled here rather than by the browser's slider, which older iPhones (iOS 15)
    only move by the thumb and draw left-to-right. Tap anywhere or drag; the start of the lesson is on the right. */
@@ -456,7 +542,7 @@ let seeking = false;
 })();
 const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 const showSpeed = () => { const v = AR(String(speed).replace('.', '٫')) + '×'; $('#speed').textContent = v; $('#speed').setAttribute('aria-label', 'سرعة التشغيل ' + v); };
-$('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; store.set('speed', speed); showSpeed(); if (yt && yt.setPlaybackRate) yt.setPlaybackRate(speed); syncScenes(); };
+$('#speed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; store.set('speed', speed); showSpeed(); stat.track('mode', { k: 'speed', v: String(speed) }); if (yt && yt.setPlaybackRate) yt.setPlaybackRate(speed); syncScenes(); };
 /* Three views: the bar only (listen), the large video («عرض المرئي»), and the lesson's animated scenes beside the video
    («المشاهد», only for lessons that have a visuals/<id> page). The video leads; the scenes page only follows it. */
 function setView(v, chosen) {
@@ -473,8 +559,8 @@ function setView(v, chosen) {
 }
 const view = () => P.classList.contains('scn-on') ? 'scenes' : P.classList.contains('big') ? 'video' : 'bar';
 function setBig(on) { setView(on ? 'video' : 'bar'); }
-$('#mode').onclick = () => setView(view() === 'video' ? 'bar' : 'video', view() === 'scenes');
-$('#scn').onclick = () => setView(view() === 'scenes' ? 'bar' : 'scenes', true);
+$('#mode').onclick = () => { setView(view() === 'video' ? 'bar' : 'video', view() === 'scenes'); stat.track('mode', { k: 'view', v: view() }); };
+$('#scn').onclick = () => { setView(view() === 'scenes' ? 'bar' : 'scenes', true); stat.track('mode', { k: 'view', v: view() }); };
 $('#scrim').onclick = () => setView('bar');
 function sceneFor(vid) {  // on every lesson change: show the button only when this lesson has scenes, and its marks on the seek bar
   const has = SCN[vid] != null, d = VID[vid].l[3] || 1;
@@ -516,7 +602,7 @@ addEventListener('message', e => {  // the scenes page may ask the video to play
 new ResizeObserver(() => document.documentElement.style.setProperty('--barh', $('#player .in').offsetHeight + 'px')).observe($('#player .in'));
 function closePlayer() {  // keep the place, stop the sound, hide the bar
   if (cur && yt && yt.getCurrentTime) { const t = yt.getCurrentTime(); if (t > 5 && !heard.has(cur.l[0])) { resume[cur.l[0]] = t; store.set('resume', resume); } }
-  clearInterval(tick); if (yt && yt.stopVideo) yt.stopVideo();
+  stat.listenFlush(); clearInterval(tick); if (yt && yt.stopVideo) yt.stopVideo();
   setBig(false); P.hidden = true; cur = null;
   document.querySelectorAll('.lesson.now').forEach(el => el.classList.remove('now'));
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
@@ -534,6 +620,34 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) open
 $('#bnSearch').onclick = () => { scrollTo({ top: 0, behavior: 'smooth' }); $('#q').focus(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') setBig(false); });
 addEventListener('pagehide', () => { if (cur && yt && yt.getCurrentTime) { const t = yt.getCurrentTime(); if (t > 5 && !heard.has(cur.l[0])) { resume[cur.l[0]] = t; store.set('resume', resume); } } });
+
+/* ---------- «شاركنا رأيك»: a short message to the site's team (only its admins can read it) ---------- */
+const fb = $('#fb'), fbBg = $('#fbBg');
+let fbRating = null, fbFrom = null;
+function openFb(on) {
+  fb.hidden = fbBg.hidden = !on;
+  if (on) { fbFrom = document.activeElement; $('#fbMsg').focus(); } else if (fbFrom) fbFrom.focus();
+}
+$('#fbOpen').onclick = () => openFb(true);
+$('#fbX').onclick = fbBg.onclick = () => openFb(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !fb.hidden) openFb(false); });
+fb.addEventListener('click', e => { const b = e.target.closest('[data-rate]'); if (!b) return;
+  fbRating = +b.dataset.rate; fb.querySelectorAll('[data-rate]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#fbForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = $('#fbMsg').value.trim(), out = $('#fbOut'), btn = $('#fbSend');
+  if (!msg && !fbRating) { out.textContent = 'اختر إجابة أو اكتب ملاحظتك.'; return; }
+  btn.disabled = true; out.textContent = 'جارٍ الإرسال…';
+  fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ msg, rating: fbRating, page: location.pathname + location.search, hp: $('#fbHp').value, d: matchMedia('(pointer: coarse)').matches ? 'm' : 'd' }) })
+    .then(r => r.json().catch(() => ({})).then(j => {
+      if (!r.ok || !j.ok) throw new Error(j.busy ? 'busy' : 'fail');
+      out.textContent = 'وصلت رسالتك، جزاك الله خيراً.'; $('#fbMsg').value = ''; fbRating = null;
+      fb.querySelectorAll('[data-rate]').forEach(x => x.setAttribute('aria-pressed', false)); setTimeout(() => openFb(false), 1800);
+    }))
+    .catch(err => { out.textContent = err.message === 'busy' ? 'رسائل كثيرة الآن، حاول بعد دقيقة.' : 'تعذّر الإرسال، حاول مرة أخرى.'; })
+    .finally(() => { btn.disabled = false; });
+});
 
 /* ---------- start ---------- */
 fetch('/data/catalog.json').then(r => r.json()).then(data => {
