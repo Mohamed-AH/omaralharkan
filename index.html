@@ -47,6 +47,8 @@
 <main id="main" class="wrap" tabindex="-1"></main>
 <footer class="wrap">
   <div><a class="yt-f" href="https://www.youtube.com/@omaralharkan" target="_blank" rel="noopener" aria-label="قناة الشيخ على يوتيوب"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></a> جميع الدروس من <a href="https://www.youtube.com/@omaralharkan" rel="noopener">القناة الرسمية للشيخ على يوتيوب</a>، وتُحدَّث يومياً. آخر تحديث: <span id="updated"></span>. <a href="/feed.xml">تابع الجديد (RSS)</a></div>
+  <div class="foot2"><button type="button" class="fb-open" id="fbOpen">شاركنا رأيك</button>
+    <span>نحصي الاستماع والبحث دون ملفات تعريف (كوكيز) ولا بيانات شخصية، لنعرف ما ينفع الزوار فنحسّنه.</span></div>
 </footer>
 
 
@@ -68,6 +70,19 @@
     <li><a href="https://www.youtube.com/@omaralharkan" target="_blank" rel="noopener">قناة الشيخ على يوتيوب</a></li>
     <li><a href="/feed.xml">تابع الجديد (RSS)</a></li>
   </ul>
+</div>
+<div class="fb-bg" id="fbBg" hidden></div>
+<div class="fb" id="fb" role="dialog" aria-modal="true" aria-labelledby="fbT" hidden>
+  <form id="fbForm">
+    <div class="fb-h"><b id="fbT">شاركنا رأيك</b><button type="button" id="fbX" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="fb-q" id="fbQ">هل وجدت في الموقع ما تبحث عنه؟</p>
+    <div class="fb-r" role="group" aria-labelledby="fbQ"><button type="button" data-rate="5" aria-pressed="false">نعم</button><button type="button" data-rate="3" aria-pressed="false">إلى حدٍّ ما</button><button type="button" data-rate="1" aria-pressed="false">لا</button></div>
+    <label class="fb-l" for="fbMsg">اقتراح أو ملاحظة أو درس لم تجده (اختياري)</label>
+    <textarea id="fbMsg" maxlength="500" rows="4"></textarea>
+    <input id="fbHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="fb-hp">
+    <div class="fb-a"><button type="submit" class="btn" id="fbSend">أرسل</button><span id="fbOut" role="status"></span></div>
+    <p class="fb-n">تصل رسالتك إلى فريق الموقع فقط، ولا نطلب اسمك ولا بريدك.</p>
+  </form>
 </div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sr" id="live" role="status" aria-live="polite"></div>

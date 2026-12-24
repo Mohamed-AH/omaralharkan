@@ -331,3 +331,26 @@ footer a{display:inline-block;padding-block:6px}
 .strip.scn-strip .go{color:#7b1e2c}
 .scb{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:1px 8px;border-radius:10px;background:#7b1e2c12;color:#7b1e2c;font-size:11px;font-weight:600;vertical-align:1px}
 @media (max-width:640px){.scn-hero{padding:16px}.scn-hero .board{width:56px;height:70px}.scn-hero .t{font-size:21px}}
+
+/* footer: feedback button and the note on what is counted */
+.foot2{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+.fb-open{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);background:none;color:var(--gold);font-size:14px}
+.fb-open:hover{background:rgba(140,108,53,.08)}
+/* the «شاركنا رأيك» box */
+.fb-bg:not([hidden]){position:fixed;inset:0;background:rgba(10,20,16,.55);z-index:41}
+.fb:not([hidden]){position:fixed;z-index:42;inset:auto 0 0 0;margin:0 auto;max-width:520px;background:var(--surface);border-radius:22px 22px 0 0;
+  padding:16px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--shadow);animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+@media (min-width:700px){.fb:not([hidden]){inset:auto 0 auto 0;top:12vh;border-radius:22px}}
+.fb-h{display:flex;align-items:center;justify-content:space-between}
+.fb-h b{font-family:var(--f-title);font-size:24px}
+.fb-h button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:center}
+.fb-q{margin:10px 0 8px;font-size:15px}
+.fb-r{display:flex;gap:8px;flex-wrap:wrap}
+.fb-r button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px}
+.fb-r button[aria-pressed="true"]{background:var(--green);color:var(--ivory);border-color:var(--green)}
+.fb-l{display:block;margin:16px 0 6px;font-size:14px;color:var(--soft)}
+.fb textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--page);font:inherit;font-size:15px;resize:vertical}
+.fb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-a{display:flex;align-items:center;gap:14px;margin-top:12px;font-size:14px;color:var(--soft)}
+.fb-a .btn{background:var(--green);color:var(--ivory);border-color:var(--green)}
+.fb-n{font-size:12.5px;color:var(--soft);margin:12px 0 0}
